@@ -56,12 +56,14 @@ java -jar target/restaurant-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 
 ## 详细文档索引
 
+- **代码归属声明**（精确分账）→ [members/B/README.md §0](./members/B/README.md)
 - **B 组模块导航** → [members/B/README.md](./members/B/README.md)
 - **B 组快速上手** → [README_ORDER.md](./README_ORDER.md)
 - **B 组详细设计**（老师重点）→ [report/系统详细设计_订单与购物车模块.md](./report/系统详细设计_订单与购物车模块.md)
 - **B 组测试用例** → [report/测试用例_订单与购物车模块.md](./report/测试用例_订单与购物车模块.md)
 - **喂给 AI 审查的项目导航** → [report/PROJECT_FOR_MIMO.md](./report/PROJECT_FOR_MIMO.md)
 - **B 组交付索引** → [report/README_INDEX.md](./report/README_INDEX.md)
+- **在 IDEA 上跑通的完整指南**（验收必读）→ [VERIFY.md](./VERIFY.md)
 
 ---
 

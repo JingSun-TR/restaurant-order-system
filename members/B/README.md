@@ -8,6 +8,66 @@
 
 ---
 
+## 0. 代码归属声明（验收口径）
+
+本仓库由**三家代码混编**，给出精确分账以避免误把整仓归到 B 组名下：
+
+### 0.1 B 组新增文件（37 个） —— **核心交付**
+
+| 类别 | 路径 | 文件数 |
+|---|---|---|
+| 业务代码 | `src/main/java/com/restaurant/order/**` | **23 Java** |
+| MyBatis XML | `src/main/resources/mapper/*.xml` | **3 XML** |
+| SQL 脚本 | `src/main/resources/sql/cart_order.sql` `demo_data.sql`；`src/test/resources/sql/test_data.sql` | 3 |
+| 测试 | `src/test/java/com/restaurant/order/OrderFlowTest.java`；`src/test/resources/application-test.yml` | 2 |
+| dev profile 配置 | `src/main/resources/application-dev.yml` | 1 |
+| 模块 README | `README_ORDER.md` | 1 |
+| 设计/测试报告 | `report/PROJECT_FOR_MIMO.md` `README_INDEX.md` `系统详细设计_订单与购物车模块.md` `测试用例_订单与购物车模块.md` | 4 |
+
+**合计 37 个文件，全部 B 组所写。**
+
+### 0.2 B 组改过的 A 组原始文件（4 个）
+
+| 文件 | B 组做了什么 |
+|---|---|
+| `pom.xml` | 加 H2 依赖（默认 compile）；spring-boot-maven-plugin 的 `<skip>true</skip>` → `<skip>false</skip>` |
+| `src/main/java/com/restaurant/restaurant/RestaurantApplication.java` | 最简启动类上叠加 `@ComponentScan({"com.restaurant","common"})` + `@MapperScan("com.restaurant.order.mapper")` |
+| `src/test/java/com/restaurant/restaurant/RestaurantApplicationTests.java` | 加 `@ActiveProfiles("test")` 切到 H2 测试库 |
+| `src/main/resources/static/index.html` | 上游是 5 行 `hello word`；B 组替换为 500 行演示 SPA |
+
+### 0.3 A 组原始、**未动过**（6 个）—— 是 A 组留在仓里的成品
+
+| 文件 | 是什么 |
+|---|---|
+| `src/main/java/common/Result.java` | 统一返回包装 `{code, msg, data}` |
+| `src/main/java/common/Constant.java` | 全局常量 |
+| `src/main/java/common/BusinessException.java` | 业务异常基类 |
+| `src/main/java/common/GlobalExceptionHandler.java` | `@RestControllerAdvice` 全局异常处理（注：异常时 HTTP status 仍返回 200，已记入 [VERIFY.md 第 6 节](../VERIFY.md)） |
+| `src/main/resources/application.yml` | 生产 MySQL 配置（`root/root`） |
+| `.gitignore` | 标准 Spring Boot / IDEA 忽略项 |
+
+> A 组的"登录/注册/权限/菜品表/管理员后台"业务**未实现或未并入**本仓库。验收时**不要假设**这部分代码存在。
+
+### 0.4 仓库包装层 / 文档（我加的，6 个文件）—— **不属于任何组**
+
+| 文件 | 作用 |
+|---|---|
+| 根目录 `README.md` | 5 人分工 + 项目状态 + 运行方式（替换原 0 字节空文件） |
+| `LICENSE` | MIT（上游未指定 LICENSE，按惯例补） |
+| `ACKNOWLEDGEMENTS.md` | 上游 gitee 致谢 + B 组代码边界契约 |
+| `.gitattributes` | 强制文本 LF 行尾 |
+| `VERIFY.md` | 在另一台电脑 IDEA 上跑通本项目的完整指南（验收必读） |
+| `members/B/README.md` | 本文件（B 组文件清单 + 归属声明） |
+
+---
+
+### 一句话归属口径
+
+> 本仓库 = **B 组完整实现（37 新增 + 4 改过）+ A 组基础骨架（6 个文件）+ 项目包装层（5 个文档）**。
+> 验收交付给老师时别说"B 组独写"，应说"B 组完整实现 + A 组基础骨架，A/C/D/E 组业务代码后续并入"。
+
+---
+
 ## 1. 负责范围（来自团队分工）
 
 - 购物车全套逻辑（加车 / 增减数量 / 删除 / 批量删除 / 批量结算）
