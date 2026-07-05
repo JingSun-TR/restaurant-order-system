@@ -14,7 +14,8 @@
 
 本项目 fork 自以下开源课设骨架（**A 组最初集成时克隆**）：
 
-- 来源：<https://gitee.com/zhao-shayue/restaurant-order-system>
+- 来源 gitee：<https://gitee.com/zhao-shayue/restaurant-order-system>
+- 上游 GitHub 镜像（团队维护，课设骨架原貌）：<https://github.com/JingSun-TR/restaurant-order-system-upstream>
 - 作者：zhao-shayue
 - 内容：Spring Boot 3 + MyBatis + MySQL 的项目骨架（`common`、`controller`、`entity`、`mapper`、`service`、`service.impl` 包结构）
 - 上游 LICENSE：未指定（gitee 仓库页声明 "doesn't specify license"）
