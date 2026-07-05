@@ -3,6 +3,8 @@
 > 仓库里 **只有 B 组的产出** 是完整交付。
 > A / C / D / E 组的代码暂未并入本仓库，需各组补齐。
 > 本目录是 B 组文件的导航清单，**不**复制源代码（保持 Spring Boot 默认 `src/` 结构，运行零影响）。
+>
+> ⚠️ **代码边界（其他组改动禁止项）见顶层 [README.md §"B 组稳定性契约"](../README.md) 与 [ACKNOWLEDGEMENTS.md §三](../ACKNOWLEDGEMENTS.md)。**
 
 ---
 

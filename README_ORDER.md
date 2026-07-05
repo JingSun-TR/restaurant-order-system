@@ -2,6 +2,8 @@
 
 > B 组核心交付：系统最核心的点餐交易流程。
 > 路径：`com.restaurant.order.*`，REST 前缀 `/cart` 与 `/order`。
+>
+> ⚠️ 本模块的代码边界（如其他组补全代码）见顶层 [README.md §"B 组稳定性契约"](../README.md) 与 [ACKNOWLEDGEMENTS.md §三](../ACKNOWLEDGEMENTS.md)。
 
 ## 模块结构
 

@@ -73,3 +73,29 @@ java -jar target/restaurant-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 | Maven | 3.6+ |
 | MySQL | 8.0+（生产）/ H2 已内置（演示 + 测试，MySQL 兼容模式） |
 | Lombok | IDE 需要装 Lombok 插件 |
+
+---
+
+## B 组稳定性契约（其他组改动必须尊重的边界）
+
+> 本次交付甲方**只看 B 组**。A / C / D / E 组如补全代码，**不得影响 B 组运行**。
+
+| 项 | 边界 |
+|---|---|
+| B 组专属 Java 包 | `com.restaurant.order.**`（含 `entity` `dto` `vo` `mapper` `service` `service.impl` `exception` `controller`）—— 其他组**勿侵入** |
+| B 组专属数据库表 | `ro_cart` / `ro_orders` / `ro_order_item`（统一前缀 `ro_`）—— 其他组表命名**避让**此前缀 |
+| B 组对外接口契约 | `com.restaurant.order.service.DishClient`（跨模块抽象）—— A 组需要**实现**此接口，不应改此接口 |
+| B 组配置文件 | `application-dev.yml` / `application-test.yml` 是 B 组新增；`pom.xml` 与 `RestaurantApplication.java` 是 B 组做了最小注解级改动的原有文件，**不要删除** B 组加的 H2 scope 调整 / `skip=false` / `@MapperScan` / `@ComponentScan` |
+| B 组 REST 路径 | `/cart/*` 与 `/order/*` —— 已占用，其他组**勿复用** |
+
+任何违反上述边界的"补全" PR，导致 `mvn test` 不全绿或 dev profile 启动失败，**应回退**。
+
+完整契约见 [ACKNOWLEDGEMENTS.md §三](./ACKNOWLEDGEMENTS.md)。
+
+---
+
+## 上游致谢
+
+本仓库基于开源课设骨架（fork 自 <https://gitee.com/zhao-shayue/restaurant-order-system>，A 组未指定 LICENSE），在 A 组集成的骨架上由 B 组完成订单 + 购物车核心模块。详见 [ACKNOWLEDGEMENTS.md](./ACKNOWLEDGEMENTS.md)。
+
+许可协议见根目录 [LICENSE](./LICENSE)（MIT）。
