@@ -1,0 +1,29 @@
+# 测试专用 application.yml
+# 复用 application.yml 的全部配置，但 datasource 切到 H2 内存库
+# 用 H2 的 MySQL 兼容模式，最大限度贴近生产
+
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:restaurant_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/cart_order.sql
+      data-locations: classpath:sql/test_data.sql
+      continue-on-error: false
+  h2:
+    console:
+      enabled: false
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.restaurant.entity
+configuration:
+  map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.restaurant.order.mapper: DEBUG

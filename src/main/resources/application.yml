@@ -1,0 +1,18 @@
+# ==================== 仅组长A允许修改 ====================
+server:
+  port: 8080
+spring:
+  # 数据库
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/restaurant_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  # json时间格式化
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.restaurant.entity
+configuration:
+  map-underscore-to-camel-case: true

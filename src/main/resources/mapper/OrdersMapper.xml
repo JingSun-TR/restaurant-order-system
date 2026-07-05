@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.order.mapper.OrdersMapper">
+
+    <resultMap id="OrdersMap" type="com.restaurant.order.entity.Orders">
+        <id     property="id"            column="id"/>
+        <result property="orderNo"       column="order_no"/>
+        <result property="userId"        column="user_id"/>
+        <result property="tableId"       column="table_id"/>
+        <result property="totalAmount"   column="total_amount"/>
+        <result property="payAmount"     column="pay_amount"/>
+        <result property="status"        column="status"/>
+        <result property="remark"        column="remark"/>
+        <result property="payTime"       column="pay_time"/>
+        <result property="finishTime"    column="finish_time"/>
+        <result property="cancelTime"    column="cancel_time"/>
+        <result property="cancelReason"  column="cancel_reason"/>
+        <result property="createTime"    column="create_time"/>
+        <result property="updateTime"    column="update_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, user_id, table_id, total_amount, pay_amount,
+        status, remark, pay_time, finish_time, cancel_time, cancel_reason,
+        create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.restaurant.order.entity.Orders"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ro_orders
+            (order_no, user_id, table_id, total_amount, pay_amount, status, remark)
+        VALUES
+            (#{orderNo}, #{userId}, #{tableId}, #{totalAmount}, #{payAmount},
+             #{status}, #{remark})
+    </insert>
+
+    <select id="selectById" resultMap="OrdersMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM ro_orders WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrderNo" resultMap="OrdersMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM ro_orders WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectByUserId" resultMap="OrdersMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM ro_orders
+        WHERE user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByIds" resultMap="OrdersMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM ro_orders WHERE id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <!--
+        乐观锁更新：只在前置状态匹配时才更新
+        影响行数 = 0 表示状态已被并发修改
+    -->
+    <update id="updateStatusIfMatch">
+        UPDATE ro_orders
+        <set>
+            status = #{toStatus},
+            update_time = #{now},
+            <if test="toStatus == 1">pay_time = #{now},</if>
+            <if test="toStatus == 2">finish_time = #{now},</if>
+            <if test="toStatus == 3">
+                cancel_time = #{now},
+                <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            </if>
+        </set>
+        WHERE id = #{id} AND status = #{fromStatus}
+    </update>
+
+    <!-- 统计 SQL -->
+    <select id="countTotal" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM ro_orders
+    </select>
+
+    <select id="sumTotalAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(pay_amount),0) FROM ro_orders
+        WHERE status IN (1, 2)
+    </select>
+
+    <select id="countGroupByStatus" resultType="java.util.LinkedHashMap">
+        SELECT status AS k, COUNT(*) AS v FROM ro_orders GROUP BY status
+    </select>
+
+    <!--
+        近 [startDate, 今天] 每日成交额（仅已支付+已完成）
+        用 DATE() 截断，依赖 MySQL DATE 函数
+        日期参数由 Service 层计算后传入，避免 INTERVAL ? DAY 在 H2 MySQL 模式下的语法差异
+    -->
+    <select id="sumDailyAmount" resultType="java.util.LinkedHashMap">
+        SELECT DATE(pay_time) AS "day", IFNULL(SUM(pay_amount),0) AS amount
+        FROM ro_orders
+        WHERE status IN (1, 2)
+          AND pay_time IS NOT NULL
+          AND DATE(pay_time) >= #{startDate}
+        GROUP BY DATE(pay_time)
+        ORDER BY "day" ASC
+    </select>
+
+</mapper>

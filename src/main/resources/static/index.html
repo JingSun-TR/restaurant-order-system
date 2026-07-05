@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>餐厅点餐系统 —— 订单模块演示 (组员B)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #1f2937;
+  }
+  header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 24px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; opacity: 0.9; font-size: 13px; }
+  main {
+    max-width: 1280px;
+    margin: 24px auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .full { grid-column: 1 / -1; }
+  section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  section h2 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  section h2 .num {
+    background: #4f46e5;
+    color: white;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .field {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .field label {
+    min-width: 80px;
+    font-size: 13px;
+    color: #6b7280;
+  }
+  input, select, button {
+    padding: 7px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: #4f46e5; }
+  button {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: #4338ca; }
+  button.secondary { background: #6b7280; }
+  button.secondary:hover { background: #4b5563; }
+  button.danger { background: #ef4444; }
+  button.danger:hover { background: #dc2626; }
+  button.success { background: #10b981; }
+  button.success:hover { background: #059669; }
+  button:disabled { background: #d1d5db; cursor: not-allowed; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  th { background: #f9fafb; color: #6b7280; font-weight: 500; }
+  td .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: white;
+  }
+  .pill-0 { background: #f59e0b; }  /* 待支付 */
+  .pill-1 { background: #10b981; }  /* 已支付 */
+  .pill-2 { background: #6b7280; }  /* 已完成 */
+  .pill-3 { background: #ef4444; }  /* 已取消 */
+  .log {
+    background: #1e293b;
+    color: #a5f3fc;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 0;
+  }
+  .log .ts { color: #94a3b8; }
+  .log .ok { color: #4ade80; }
+  .log .err { color: #fca5a5; }
+  .log .info { color: #fbbf24; }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-card .v {
+    font-size: 22px;
+    font-weight: 600;
+    color: #4f46e5;
+    margin-bottom: 4px;
+  }
+  .stat-card .l {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .row-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .row-actions button {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+  .empty {
+    color: #9ca3af;
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍜 餐厅点餐系统 —— 订单模块演示</h1>
+  <p>组员B 交付：购物车 + 订单全流程 · Spring Boot 3 + MyBatis · 后端 <code style="opacity:.8">http://localhost:8080</code></p>
+</header>
+
+<main>
+
+  <!-- 1. 加车 -->
+  <section>
+    <h2><span class="num">1</span>加入购物车</h2>
+    <div class="field">
+      <label>用户ID</label>
+      <input id="addUserId" type="number" value="1" style="width:80px">
+      <label>菜品ID</label>
+      <select id="addDishId">
+        <option value="1">1. 宫保鸡丁 ¥28</option>
+        <option value="2">2. 麻婆豆腐 ¥18</option>
+        <option value="3">3. 红烧牛肉面 ¥32</option>
+        <option value="4">4. 凉拌黄瓜 ¥8（下架，加车会被拒绝）</option>
+        <option value="5">5. 西湖醋鱼 ¥58</option>
+      </select>
+      <label>数量</label>
+      <input id="addQty" type="number" value="1" min="1" style="width:70px">
+      <button onclick="addToCart()">加车</button>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin:8px 0 0">
+      同一菜品重复加车：数量自动累加（<code>ON DUPLICATE KEY UPDATE</code>）
+    </p>
+  </section>
+
+  <!-- 2. 购物车 -->
+  <section>
+    <h2><span class="num">2</span>我的购物车 <span style="font-size:12px;color:#9ca3af;font-weight:normal">（实时刷新）</span></h2>
+    <div class="field">
+      <label>用户ID</label>
+      <input id="cartUserId" type="number" value="1" style="width:80px">
+      <button onclick="loadCart()">刷新</button>
+      <button class="danger" onclick="clearCart()">清空</button>
+    </div>
+    <div id="cartTableWrap"><div class="empty">加载中...</div></div>
+  </section>
+
+  <!-- 3. 结算 -->
+  <section>
+    <h2><span class="num">3</span>结算创建订单</h2>
+    <div class="field">
+      <label>用户ID</label>
+      <input id="checkoutUserId" type="number" value="1" style="width:80px">
+      <label>购物车ID</label>
+      <input id="checkoutCartIds" type="text" placeholder="逗号分隔，如 1,2" style="width:140px">
+      <label>备注</label>
+      <input id="checkoutRemark" type="text" placeholder="可选" style="width:140px">
+      <button class="success" onclick="createOrder()">创建订单</button>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin:8px 0 0">
+      提示：填别人的购物车ID会被拒绝（越权防护）
+    </p>
+    <div id="lastOrder" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 4. 订单详情/列表 -->
+  <section>
+    <h2><span class="num">4</span>订单查询</h2>
+    <div class="field">
+      <label>用户ID</label>
+      <input id="orderListUserId" type="number" value="1" style="width:80px">
+      <label>状态</label>
+      <select id="orderListStatus">
+        <option value="">全部</option>
+        <option value="0">待支付</option>
+        <option value="1">已支付</option>
+        <option value="2">已完成</option>
+        <option value="3">已取消</option>
+      </select>
+      <button onclick="loadOrders()">查询</button>
+    </div>
+    <div id="orderTableWrap"><div class="empty">加载中...</div></div>
+  </section>
+
+  <!-- 5. 订单操作 + 统计 -->
+  <section>
+    <h2><span class="num">5</span>订单操作 &amp; 统计</h2>
+    <div class="field">
+      <label>订单ID</label>
+      <input id="opOrderId" type="number" placeholder="从上方订单列表点入" style="width:140px">
+      <label>用户ID</label>
+      <input id="opUserId" type="number" value="1" style="width:80px">
+      <button class="success" onclick="payOrder()">支付</button>
+      <button class="secondary" onclick="finishOrder()">完成</button>
+      <button class="danger" onclick="cancelOrder()">取消</button>
+      <button onclick="showDetail()">详情</button>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin:8px 0 12px">
+      注意：再次支付已支付订单会被拒绝（CAS状态机保护）
+    </p>
+    <h3 style="font-size:13px;color:#6b7280;margin:16px 0 8px">📊 统计</h3>
+    <div class="stat-grid" id="statGrid">
+      <div class="stat-card"><div class="v">-</div><div class="l">累计订单数</div></div>
+      <div class="stat-card"><div class="v">-</div><div class="l">累计成交额</div></div>
+      <div class="stat-card"><div class="v">-</div><div class="l">已支付</div></div>
+      <div class="stat-card"><div class="v">-</div><div class="l">已取消</div></div>
+    </div>
+    <button style="margin-top:12px" onclick="loadStats()">刷新统计</button>
+  </section>
+
+  <!-- 6. 日志 -->
+  <section class="full">
+    <h2><span class="num">6</span>请求日志 <button style="margin-left:auto;padding:3px 10px;font-size:11px;background:#6b7280" onclick="clearLog()">清空</button></h2>
+    <pre id="logBox" class="log"><span class="ts">[system]</span> <span class="info">演示页加载完成。后端基址：http://localhost:8080</span>
+<span class="ts">[hint]</span> <span class="info">建议测试路径：加车2-3个菜品 → 结算创建订单 → 支付 → 完成 → 再创建第二个订单 → 取消 → 看统计</span>
+</pre>
+  </section>
+
+</main>
+
+<script>
+// ============ 工具 ============
+const BASE = '';
+const $ = (id) => document.getElementById(id);
+const statusText = (s) => ({0:'待支付',1:'已支付',2:'已完成',3:'已取消'})[s] || '-';
+const statusPill = (s) => `<span class="pill pill-${s}">${statusText(s)}</span>`;
+
+function log(msg, kind='info') {
+  const ts = new Date().toLocaleTimeString('zh-CN');
+  const cls = {ok:'ok', err:'err', info:'info'}[kind] || 'info';
+  const box = $('logBox');
+  box.innerHTML += `\n<span class="ts">[${ts}]</span> <span class="${cls}">${msg}</span>`;
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() { $('logBox').innerHTML = '<span class="ts">[system]</span> <span class="info">日志已清空</span>\n'; }
+
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(BASE + path, opts);
+    const j = await r.json();
+    if (j.code === 200) log(`✓ ${method} ${path} → ${j.msg || 'ok'}` + (j.data ? ' [data 已返回]' : ''), 'ok');
+    else log(`✗ ${method} ${path} → ${j.msg || 'fail'}`, 'err');
+    return j;
+  } catch (e) {
+    log(`✗ ${method} ${path} → 网络错误: ${e.message}`, 'err');
+    return {code: 500, msg: e.message};
+  }
+}
+
+// ============ 加车 ============
+async function addToCart() {
+  const dto = {
+    userId: Number($('addUserId').value),
+    dishId: Number($('addDishId').value),
+    quantity: Number($('addQty').value)
+  };
+  const r = await api('POST', '/cart/add', dto);
+  if (r.code === 200) {
+    log(`  ↳ 购物车记录 id=${r.data.id}, 当前数量=${r.data.quantity}`, 'ok');
+    loadCart();
+  }
+}
+
+// ============ 购物车 ============
+async function loadCart() {
+  const userId = Number($('cartUserId').value);
+  const r = await api('GET', `/cart/list?userId=${userId}`);
+  const wrap = $('cartTableWrap');
+  if (r.code !== 200 || !r.data || r.data.length === 0) {
+    wrap.innerHTML = '<div class="empty">购物车为空</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>cartId</th><th>菜品</th><th>单价</th><th>数量</th><th>小计</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  for (const c of r.data) {
+    html += `<tr>
+      <td>${c.cartId}</td>
+      <td>${c.dishName}</td>
+      <td>¥${c.dishPrice}</td>
+      <td>${c.quantity}</td>
+      <td><b>¥${c.subtotal}</b></td>
+      <td>${c.dishStatus===1?'<span class="badge">在售</span>':'<span class="badge" style="background:#fee2e2;color:#991b1b">下架</span>'}</td>
+      <td class="row-actions">
+        <button onclick="fillCheckout(${userId}, [${c.cartId}])">结算</button>
+        <button class="danger" onclick="deleteCartItem(${c.cartId})">删</button>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+async function deleteCartItem(cartId) {
+  const userId = Number($('cartUserId').value);
+  await api('GET', `/cart/delete/${cartId}?userId=${userId}`);
+  loadCart();
+}
+
+async function clearCart() {
+  const userId = Number($('cartUserId').value);
+  await api('GET', `/cart/clear?userId=${userId}`);
+  loadCart();
+}
+
+function fillCheckout(userId, cartIds) {
+  $('checkoutUserId').value = userId;
+  $('checkoutCartIds').value = cartIds.join(',');
+}
+
+// ============ 结算创建订单 ============
+async function createOrder() {
+  const dto = {
+    userId: Number($('checkoutUserId').value),
+    cartIds: $('checkoutCartIds').value.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n)),
+    remark: $('checkoutRemark').value || null
+  };
+  if (dto.cartIds.length === 0) {
+    log('请填写购物车ID', 'err');
+    return;
+  }
+  const r = await api('POST', '/order/create', dto);
+  if (r.code === 200) {
+    const o = r.data;
+    $('lastOrder').innerHTML = `
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px;font-size:13px">
+        <div><b>✓ 订单创建成功</b></div>
+        <div>订单号：<code>${o.orderNo}</code></div>
+        <div>订单ID：<code>${o.id}</code></div>
+        <div>金额：<b style="color:#ef4444">¥${o.totalAmount}</b> ${statusPill(o.status)}</div>
+        <div style="margin-top:6px"><button onclick="$('opOrderId').value=${o.id};$('opUserId').value=${o.userId}">→ 填入操作区</button></div>
+      </div>`;
+    loadCart();
+    loadOrders();
+    loadStats();
+  } else {
+    $('lastOrder').innerHTML = '';
+  }
+}
+
+// ============ 订单操作 ============
+async function payOrder() {
+  const orderId = Number($('opOrderId').value);
+  const userId = Number($('opUserId').value);
+  if (!orderId) { log('请填写订单ID', 'err'); return; }
+  await api('GET', `/order/pay/${orderId}?userId=${userId}`);
+  loadOrders(); loadStats();
+}
+async function finishOrder() {
+  const orderId = Number($('opOrderId').value);
+  if (!orderId) { log('请填写订单ID', 'err'); return; }
+  await api('GET', `/order/finish/${orderId}`);
+  loadOrders(); loadStats();
+}
+async function cancelOrder() {
+  const orderId = Number($('opOrderId').value);
+  const userId = Number($('opUserId').value);
+  if (!orderId) { log('请填写订单ID', 'err'); return; }
+  await api('POST', '/order/cancel', { orderId, userId, reason: '演示取消' });
+  loadOrders(); loadStats();
+}
+async function showDetail() {
+  const orderId = Number($('opOrderId').value);
+  const userId = Number($('opUserId').value);
+  if (!orderId) { log('请填写订单ID', 'err'); return; }
+  const r = await api('GET', `/order/detail/${orderId}?userId=${userId}`);
+  if (r.code === 200) {
+    const o = r.data;
+    log(`订单 ${o.orderNo} 共 ${o.items?.length||0} 项，总额 ¥${o.totalAmount} ${statusPill(o.status)}`, 'ok');
+  }
+}
+
+// ============ 订单列表 ============
+async function loadOrders() {
+  const userId = Number($('orderListUserId').value);
+  const status = $('orderListStatus').value;
+  const url = `/order/list?userId=${userId}` + (status !== '' ? `&status=${status}` : '');
+  const r = await api('GET', url);
+  const wrap = $('orderTableWrap');
+  if (r.code !== 200 || !r.data || r.data.length === 0) {
+    wrap.innerHTML = '<div class="empty">无订单</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>ID</th><th>订单号</th><th>金额</th><th>状态</th><th>明细数</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
+  for (const o of r.data) {
+    html += `<tr>
+      <td>${o.id}</td>
+      <td><code>${o.orderNo}</code></td>
+      <td><b>¥${o.totalAmount}</b></td>
+      <td>${statusPill(o.status)}</td>
+      <td>${o.items ? o.items.length : '-'}</td>
+      <td>${o.createTime}</td>
+      <td class="row-actions">
+        <button onclick="$('opOrderId').value=${o.id};$('opUserId').value=${o.userId}">操作</button>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+// ============ 统计 ============
+async function loadStats() {
+  const r = await api('GET', '/order/statistics');
+  if (r.code === 200) {
+    const s = r.data;
+    const sc = s.statusCount || {};
+    document.querySelectorAll('#statGrid .stat-card').forEach((el, i) => {
+      const vals = [
+        s.totalOrders ?? 0,
+        '¥' + (s.totalAmount ?? 0),
+        sc[1] || 0,
+        sc[3] || 0
+      ];
+      el.querySelector('.v').textContent = vals[i] ?? '-';
+    });
+  }
+}
+
+// ============ 初始化 ============
+window.addEventListener('load', () => {
+  loadCart();
+  loadOrders();
+  loadStats();
+});
+</script>
+
+</body>
+</html>

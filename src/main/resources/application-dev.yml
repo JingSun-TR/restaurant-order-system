@@ -1,0 +1,40 @@
+# 开发演示 profile —— H2 内存库 + 自动建表 + Mock 菜品数据
+# 启动方式：mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# 浏览器访问：http://localhost:8080/
+#
+# ⚠️ 这是 B 组演示用的临时配置，不影响 A 组的 application.yml（MySQL 生产配置）
+# 想切回 MySQL：去掉 -Dspring-boot.run.profiles=dev 即可
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:restaurant_demo;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/cart_order.sql
+      data-locations: classpath:sql/demo_data.sql
+      continue-on-error: false
+  h2:
+    console:
+      enabled: false   # 关闭 H2 console，避免干扰
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.restaurant.entity
+configuration:
+  map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.restaurant.order.mapper: DEBUG   # 演示时方便看 SQL
+
+# 演示环境强制启用 MockDishClient（H2 模式下没有真实的 dish 表）
+app:
+  dish:
+    mock: true
